@@ -190,6 +190,17 @@ export async function testConnection(ai) {
 export function friendlyError(err, provider) {
   const status = err?.status ?? err?.response?.status ?? err?.cause?.status
   const msg = String(err?.message ?? err)
+  const code = err?.code ?? err?.error?.code ?? err?.cause?.code
+  // Out of credit: OpenAI sends 429 insufficient_quota, Anthropic a "credit balance is too low" 400
+  if (code === 'insufficient_quota' || /insufficient.?quota|exceeded your current quota|credit balance|billing/i.test(msg)) {
+    if (provider === 'openai') {
+      return 'Your OpenAI account has no API credit left. API usage is billed separately from a ChatGPT subscription: add credit at platform.openai.com under Settings, Billing.'
+    }
+    if (provider === 'gemini') {
+      return `You have used up your Gemini quota for now. Free-tier limits reset over time; wait, or enable billing in Google AI Studio. (${msg.slice(0, 160)})`
+    }
+    return `Your account is out of API credit. Add credit in the provider’s billing settings. (${msg.slice(0, 160)})`
+  }
   if (status === 401 || status === 403 || /api[ _-]?key|unauthori[sz]ed|permission/i.test(msg)) {
     return 'The API key was rejected. Check that it was copied in full and belongs to the selected provider.'
   }
@@ -197,7 +208,7 @@ export function friendlyError(err, provider) {
     return 'The model is busy right now. This is temporary and on the provider’s side; wait a minute and try again, or pick a different model in Settings.'
   }
   if (status === 429 || /quota|rate limit|resource.?exhausted/i.test(msg)) {
-    return 'You have hit the provider’s rate limit or quota. Wait a minute and try again.'
+    return `Too many requests for this model right now. Wait a minute and try again, or pick a different model. (${msg.slice(0, 160)})`
   }
   if (status === 404 || /not found|is not supported/i.test(msg)) {
     return `That model name was not found. Check the model in Settings. (${msg.slice(0, 160)})`
