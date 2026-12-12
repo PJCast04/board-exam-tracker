@@ -19,7 +19,7 @@ export const PROVIDERS = {
   },
   openai: {
     label: 'OpenAI',
-    defaultModel: 'gpt-5',
+    defaultModel: 'gpt-6.1-sol',
     keyUrl: 'https://platform.openai.com/api-keys',
     keyHint: 'Paid per use from the OpenAI platform.',
   },

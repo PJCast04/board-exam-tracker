@@ -2,6 +2,7 @@ import React, { useRef, useState } from 'react'
 import { useApp } from '../../../context/AppContext'
 import { Segmented } from '../../ui'
 import { useAiSettings, loadAiSettings, PROVIDERS } from '../../../lib/ai'
+import ModelPicker from '../ModelPicker'
 
 function Group({ title, hint, children }) {
   return (
@@ -103,11 +104,8 @@ export default function SettingsView() {
             </div>
             <span className="tiny faint">{provider.keyHint} <a className="link" style={{ fontSize: 12 }} href={provider.keyUrl} target="_blank" rel="noreferrer">Get a key</a></span>
           </label>
-          <label className="field" style={{ maxWidth: 320 }}>
-            <span className="label">Model <span className="faint">(optional)</span></span>
-            <input className="input" spellCheck={false} value={ai.models[ai.provider] ?? ''}
-              onChange={e => changeAi({ models: { [ai.provider]: e.target.value } })} placeholder={provider.defaultModel} />
-          </label>
+          <ModelPicker providerId={ai.provider} apiKey={ai.keys[ai.provider]} value={ai.models[ai.provider]}
+            onChange={model => changeAi({ models: { [ai.provider]: model } })} />
           <div className="row-wrap" style={{ gap: 12 }}>
             <button type="button" className="btn" onClick={runTest}
               disabled={test?.state === 'testing' || !ai.keys[ai.provider]?.trim()}>
